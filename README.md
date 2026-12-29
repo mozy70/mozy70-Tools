@@ -35,13 +35,6 @@ Arayüz Türkçe ve İngilizcedir. Panel dosyaları uygulamayla gelmez; kulland�
 - **ADMIXTURE ve DATES:** sayılar, bu programların HTML sürümlerindeki JavaScript motorlarıyla aynıdır.
 - **Sınanmayan:** ekran uzun süre kapalıyken süren uzun hesaplar.
 
-## Notlar ve sınırlar
-
-- Bu sürümde yoktur: qpGraph, akrabalık denetimi, `.anno` penceresi, harita, Y-SNP, VCF, kalite kontrol ve karşılaştırma bölümleri.
-- Kesilen iş kaldığı yerden sürmez; yalnız ADMIXTURE'ın hedef başına koşusunda isteğe bağlı ara kayıt vardır. Uzun hesaplar için Ayarlar'dan pil kısıtlaması kaldırılmalıdır.
-- `adjust_pseudohaploid` kapatılınca tek alelli (psödo-haploid) örneklerin FST değeri yüksek çıkar; bu değerler diploit örneklerinkiyle karşılaştırılmamalıdır.
-- qpAdm taramalarında çok sayıda model denemek yanlış keşif oranını yükseltir; denenen model sayısı sonuçla birlikte bildirilmelidir.
-
 ## Kaynaktan derleme
 
 Ubuntu 24.04; NDK ve Gradle gerekmez.
@@ -110,13 +103,6 @@ The interface is in Turkish and English. No panel files come with the applicatio
 - **qpAdm and f-statistics:** compared with admixtools 2.0.10 in 46 scenarios on two simulated panels, and with one model on a subset of 220 individuals from AADR v66. The largest relative difference on the real data is 1.2e-8.
 - **ADMIXTURE and DATES:** the numbers are identical to those of the JavaScript engines in the HTML versions of these programs.
 - **Not tested:** long computations while the screen stays off for a long time.
-
-## Notes and limits
-
-- Not in this release: qpGraph, kinship check, `.anno` window, map, Y-SNP, VCF, quality control and comparison sections.
-- An interrupted job does not resume where it stopped; only the per-target runs of ADMIXTURE have an optional interim record. For long computations, lift the battery restriction under Settings.
-- With `adjust_pseudohaploid` switched off, FST values of pseudo-haploid samples come out too high; they should not be compared with those of diploid samples.
-- Trying many models in qpAdm screens raises the false discovery rate; the number of models tried should be reported together with the result.
 
 ## Building from source
 
