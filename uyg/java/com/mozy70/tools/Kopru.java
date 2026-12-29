@@ -61,6 +61,8 @@ final class Kopru implements ServiceConnection {
   // satir sonuyla biten iletiler sayfaya
   private void ekle(byte[] b, int a, int n) { boolean bos; synchronized (kl) { bos = gelen.size() == 0; gelen.write(b, a, n); } if (bos) haber(); }
   void haber() { el.post(new Runnable() { public void run() { if (web != null) web.evaluateJavascript("self.MZ&&MZ['var']()", null); } }); }
+  /** Uygulama ekrana geldi: suren is varsa hizmet yeniden on plana gecer (arka plandaki 6 saatlik sure dolmus olabilir). */
+  void onde() { giden.add("{\"h\":\"on\"}".getBytes(StandardCharsets.UTF_8)); }
   byte[] bekleyen() { synchronized (kl) { if (gelen.size() == 0) return new byte[0]; byte[] b = gelen.toByteArray(); gelen = new ByteArrayOutputStream(); return b; } }
   void yanit(int n, Object r) { String s = r == null ? "null" : (r instanceof String ? JSONObject.quote((String) r) : r.toString()); byte[] b = ("{\"n\":" + n + ",\"ok\":true,\"r\":" + s + "}\n").getBytes(StandardCharsets.UTF_8); ekle(b, 0, b.length); }
   void hata(int n, String m) { byte[] b = ("{\"n\":" + n + ",\"ok\":false,\"err\":" + JSONObject.quote(m == null ? "?" : m) + "}\n").getBytes(StandardCharsets.UTF_8); ekle(b, 0, b.length); }

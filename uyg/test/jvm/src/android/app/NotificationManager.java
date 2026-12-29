@@ -1,1 +1,1 @@
-package android.app;public class NotificationManager{public void createNotificationChannel(NotificationChannel c){}public void notify(int i,Notification n){}}
+package android.app;public class NotificationManager{public void createNotificationChannel(NotificationChannel c){}public void notify(int i,Notification n){if(i!=1)sahte.Sahte.say("bildirim no "+i);}public void cancel(int i){}}

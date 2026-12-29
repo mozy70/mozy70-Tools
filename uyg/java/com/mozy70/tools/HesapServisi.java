@@ -106,6 +106,7 @@ public class HesapServisi extends Service {
     int k = ara(m, JK, 300); boolean mot = k > 0 && m.length > 8 && m[6] == 'm' && m[5] == '"';
     if (mot) { JSONObject h = new JSONObject(new String(m, 0, k, StandardCharsets.UTF_8) + "}"); byte[] j = new byte[m.length - k - JK.length - 1]; System.arraycopy(m, k + JK.length, j, 0, j.length); motorIsi(h, j); return; }
     final JSONObject o = new JSONObject(new String(m, StandardCharsets.UTF_8)); String h = o.optString("h");
+    if (h.equals("on")) { el.post(new Runnable() { public void run() { boolean v; synchronized (kl) { v = agirSay > 0; } ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(2); if (v) onaGec(); } }); return; }
     if (h.equals("iptal")) { iptal(Motor.no(o.getString("e")), o.getLong("w")); return; }
     final int n = o.optInt("n"); final String op = o.optString("op");
     if (op.equals("merhaba")) { yeniSayfa(); yanit(n, Boolean.TRUE); return; }
@@ -212,6 +213,12 @@ public class HesapServisi extends Service {
   }
   private final ServiceConnection bag = new ServiceConnection() { public void onServiceConnected(ComponentName a, IBinder b) { } public void onServiceDisconnected(ComponentName a) { } };
   private void agirBitti() { synchronized (kl) { if (--agirSay > 0) return; } bildirimMetni = ""; el.post(new Runnable() { public void run() { gecikmeliBirak(); } }); }
+  // Android 15 ve sonrasi: dataSync turunde on plan hizmeti arka planda 24 saatte en cok 6 saat calisir, sure dolunca bu cagrilir ve birkac saniyede on plandan cikilmazsa uygulama kapatilir.
+  // Is kesilmez; telefon uygulamayi dondurabilir. Kullaniciya bildirilir, uygulama yeniden acilinca is on planda surer (ekrana gelmek sureyi sifirlar)
+  public void onTimeout(int id, int tur) {
+    Kayit.yaz("on plan suresi doldu (tur " + tur + ")"); boolean v; synchronized (kl) { v = agirSay > 0; } if (bagli) { bagli = false; try { unbindService(bag); } catch (Throwable t) { } } onde = false; stopForeground(true); stopSelf();
+    if (v) try { boolean en = "en".equals(dil()); ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(2, bildirim(en ? "Computation may be paused" : "Hesap duraklamış olabilir", en ? "Android's background time limit was reached. Open the app to continue." : "Android'in arka plan süresi doldu. Sürdürmek için uygulamayı açın.", false)); } catch (Throwable t) { Kayit.yaz("sure bildirimi", t); }
+  }
   private void gecikmeliBirak() { el.removeCallbacks(kilitBirak); el.removeCallbacks(ondenCik); el.postDelayed(kilitBirak, 5000); el.postDelayed(ondenCik, 20000); }
   private final Runnable kilitBirak = new Runnable() { public void run() { synchronized (kl) { if (agirSay == 0 && kilit.isHeld()) kilit.release(); } } };
   private final Runnable ondenCik = new Runnable() { public void run() { synchronized (kl) { if (agirSay > 0) return; } if (bagli) { bagli = false; try { unbindService(bag); } catch (Throwable t) { } } onde = false; stopForeground(true); stopSelf(); } };
@@ -220,11 +227,12 @@ public class HesapServisi extends Service {
     try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, bildirim()); } catch (Throwable x) { }
   }
   private static double sayi(String s, String k) { int i = s.indexOf(k); if (i < 0) return -1; i += k.length(); int j = i; while (j < s.length() && "0123456789.eE+-".indexOf(s.charAt(j)) >= 0) j++; try { return Double.parseDouble(s.substring(i, j)); } catch (Exception e) { return -1; } }
-  private Notification bildirim() {
+  private Notification bildirim() { return bildirim("en".equals(dil()) ? "Computation in progress" : "Hesap sürüyor", bildirimMetni, true); }
+  private Notification bildirim(String baslik, String metin, boolean suren) {
     boolean en = "en".equals(dil()); Notification.Builder b;
     try { Class<?> k = Class.forName("android.app.NotificationChannel"); Object c = k.getConstructor(String.class, CharSequence.class, int.class).newInstance(KANAL, en ? "Computation" : "Hesap", 2); NotificationManager.class.getMethod("createNotificationChannel", k).invoke(getSystemService(NOTIFICATION_SERVICE), c); b = Notification.Builder.class.getConstructor(Context.class, String.class).newInstance(this, KANAL); } catch (Throwable t) { b = new Notification.Builder(this); }
     PendingIntent p = PendingIntent.getActivity(this, 0, new Intent(this, AnaEkran.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), 0x04000000 | PendingIntent.FLAG_UPDATE_CURRENT);
-    return b.setContentTitle(en ? "Computation in progress" : "Hesap sürüyor").setContentText(bildirimMetni).setSmallIcon(R.drawable.bildirim).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(p).build();
+    return b.setContentTitle(baslik).setContentText(metin).setSmallIcon(R.drawable.bildirim).setOngoing(suren).setAutoCancel(!suren).setOnlyAlertOnce(true).setContentIntent(p).build();
   }
-  private String dil() { try { File f = new File(getFilesDir(), "dil"); return f.isFile() ? new String(oku(f), StandardCharsets.UTF_8).trim() : "tr"; } catch (Exception e) { return "tr"; } }
+  private String dil() { try { File f = new File(getFilesDir(), "dil"); return f.isFile() ? new String(oku(f), StandardCharsets.UTF_8).trim() : "en"; } catch (Exception e) { return "en"; } }
 }

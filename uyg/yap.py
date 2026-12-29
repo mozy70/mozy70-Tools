@@ -92,6 +92,16 @@ ui=koy(ui,'async function copyQ(x){var s=qHeader(x).join("\\t")+"\\n"+tsv(qRows(
 ui=koy(ui,'{displaylogo:false,responsive:true,modeBarButtonsToRemove:','{displaylogo:false,responsive:true,displayModeBar:false,modeBarButtonsToRemove:')
 ui=koy(ui,'function renderDataSide(){var h=clr($("adx-data-side")),inp,b,sel,i,o,p;','function renderDataSide(){var h=clr($("adx-data-side")),inp,b,sel,i,o,p,uy=!!parent.MZK;h.parentNode.hidden=uy&&!(S.set&&S.set.family==="plink");if(!uy){')
 ui=koy(ui,'  if(S.set&&S.set.family==="plink"){add(h,el("hr"),el("div","adx-lbl adx-b",t("labsrc_title")))','  }if(S.set&&S.set.family==="plink"){add(h,el("div","adx-lbl adx-b",t("labsrc_title")))')
+# PNG'deki oran tablosu (F22): hedef sayisi siniri yok. Kalabalik tablo yan yana sutunlara bolunur; gorsel tarayicinin ve telefonun kaldiracagi boyuta olceklenir
+ui=koy(ui,'ok:n>0&&n<=TAB_MAX}}','ok:n>0}}')
+ui=koy(ui,'if(!tst.ok)tck.querySelector("input").disabled=true;','')
+ui=koy(ui,'if(!tst.ok)ctl.appendChild(el("span","adx-hint adx-png-why",t(run.mode==="unsup"?"r_png_tab_many_u":"r_png_tab_many",fi(tst.n),fi(TAB_MAX))));','')
+ui=koy(ui,'function tabDraw(c,x,T,x0,y0){','function tabDraw(c,x,T,x0,y0,dv){')
+ui=koy(ui,'c.fillText(t("png_tab_title")+','if(!dv)c.fillText(t("png_tab_title")+')
+ui=koy(ui,'q=await pngUrl(x,tb?tb.w+24:0),im,cv,c;','D=tb?tabDuz(x,tb):null,q=await pngUrl(x,tb?Math.min(D.w,8000):0),im,CW,CH,o,i,b;')
+i=ui.index('cv=document.createElement("canvas");cv.width=q.W*2;');j=ui.index('"image/png")})}',i)+len('"image/png")})}');assert j-i<520
+ui=ui[:i]+R(K+"/web/admx_tablo.js").split("//---\n")[1].rstrip("\n")+ui[j:]
+ui=koy(ui,'async function pngBlob(x){',R(K+"/web/admx_tablo.js").split("//---\n")[2].rstrip("\n")+'\nasync function pngBlob(x){')
 # on tanimli modeller kalici
 ui=koy(ui,'S.mdlCur=S.models.length-1;log("Model added to the list: "+m.name);','S.mdlCur=S.models.length-1;KA.mdlKay();log("Model added to the list: "+m.name);')
 ui=koy(ui,'if(n){lsSet("admx_mdl","1");','if(n){KA.mdlKay();lsSet("admx_mdl","1");')
@@ -118,4 +128,7 @@ def duz(m):
         o.append(l if kod else re.sub(r"^#+ ","",l).replace("**","").replace("`",""))
     return "\n".join(o)+"\n"
 LM=R(K+"/../LISANS_METNI.md");bm=duz(LM);assert bm.startswith("mozy70 qpAdm and Academic Tools\n");yaz("bildirim.txt",bm.replace("\n"," "+SUR+"\n",1))
+# gizlilik_en.txt, gizlilik_tr.txt: onayli PRIVACY.md'den aynen (Ayarlar > Gizlilik politikasi); yalniz markdown isaretleri kalkar
+G=[x.strip()+"\n" for x in R(K+"/../PRIVACY.md").split("\n---\n")];assert len(G)==2 and G[0].startswith("# Privacy Policy") and G[1].startswith("# Gizlilik Politikası")
+for d,x in zip(("en","tr"),G):yaz("gizlilik_"+d+".txt",duz(re.sub(r"^- ","• ","\n".join(l for l in x.split("\n") if not l.startswith("[Türkçe metin")),flags=re.M).split("\n",2)[2]).replace("\n\n\n","\n\n"))
 g3=R(K+"/web/lisans/gpl3.txt");assert g3==R(K+"/../LICENSE");yaz("gpl3.txt",g3)

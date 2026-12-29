@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Derlemede kullanilan android-23 cercevesinde olmayan oznitelikler (API 29). Yalniz ad ve numara; uygulamaya girmez. dataSync = 0x1 -->
+<resources>
+  <attr name="foregroundServiceType" format="integer"/>
+  <public type="attr" name="foregroundServiceType" id="0x01010599"/>
+</resources>

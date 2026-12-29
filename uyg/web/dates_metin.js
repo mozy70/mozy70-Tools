@@ -18,4 +18,6 @@ mzDegD("help_engine",["Bu program DATES v4010 algoritmasının JavaScript ile ya
 mzDegD("help_engine_md5","JavaScript motoru (md5)","JavaScript engine (md5)");
 mzDegD("ex_nodir","Dosyalar İndirilenler/mozy70 Tools klasörüne kaydedilir.","Files are saved to the folder Download/mozy70 Tools.");
 mzDegD("r_empty","Açık koşu yok. Listeden bir koşu açın ya da Model sekmesinde modeli kurup Koş'a basın.","No run is open. Open a run from the list, or set up the model on the Model tab and press Run.");
-mzDegD("legal_title","Lisans ve atıflar","Licence and credits");
+mzDegD("legal_title","Lisans ve atıflar","License and credits");
+// ABD yazimi; lisans metinleri onayli hâliyle kalir
+Object.keys(DTS_I18N).forEach(function(k){var v=DTS_I18N[k];if(/^legal|perm|licen/.test(k)||!v||typeof v.en!=="string")return;v.en=v.en.replace(/\b([Cc])ancelled\b/g,"$1anceled").replace(/\b([Cc])ancelling\b/g,"$1anceling").replace(/\b([Bb])ehaviour\b/g,"$1ehavior").replace(/\b([Jj])udgement\b/g,"$1udgment");if(/^hp_notices/.test(k))v.en=v.en.replace(/\blicence\b/g,"license")});

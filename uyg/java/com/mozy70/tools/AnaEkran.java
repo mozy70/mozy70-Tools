@@ -12,6 +12,7 @@ import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.ValueCallback;
@@ -31,13 +32,23 @@ import org.json.JSONObject;
 public class AnaEkran extends Activity {
   private static final String KOK = "https://mozy70.app/";
   private static final int I_DOSYA = 1, I_KLASOR = 2, I_SAYFA = 3, I_PIL = 4, I_BILDIRIM = 5;
-  private Kopru k; private int bekN = 0; private ValueCallback<Uri[]> sayfaDosya = null;
+  private Kopru k; private int bekN = 0; private FrameLayout kok = null; private Object geriDinle = null; private ValueCallback<Uri[]> sayfaDosya = null;
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b); Kayit.ac(this, "arayuz"); k = Kopru.al(this); k.ekran = this; k.cevre.setBaseContext(this); tema(getSharedPreferences("ayar", 0).getString("tema", "dark"));
     try { if (k.web == null) k.web = web(); } catch (Throwable t) { Kayit.yaz("WebView", t); android.widget.TextView y = new android.widget.TextView(this); y.setText("WebView: " + t); setContentView(y); return; }
     yerlestir();
   }
-  private void yerlestir() { if (k.web.getParent() != null) ((ViewGroup) k.web.getParent()).removeView(k.web); FrameLayout f = new FrameLayout(this); f.addView(k.web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); setContentView(f); }
+  private void yerlestir() { if (k.web.getParent() != null) ((ViewGroup) k.web.getParent()).removeView(k.web); FrameLayout f = new FrameLayout(this); f.addView(k.web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); kenar(f); setContentView(f); kok = f; tema(getSharedPreferences("ayar", 0).getString("tema", "dark")); geriKur(); }
+  // API 35 ve sonrasini hedefleyen uygulama ekranin tamamina cizilir: durum cubugu, gezinme cubugu, centik ve klavye icin yer burada ayrilir. Eski surumlerde sistem yeri kendisi ayirir ve buraya sifir gelir
+  private static void kenar(FrameLayout f) { f.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() { public WindowInsets onApplyWindowInsets(View v, WindowInsets i) { v.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(), i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom()); return i.consumeSystemWindowInsets(); } }); }
+  // API 36 hedeflenince Android 16 onBackPressed cagirmaz: geri hareketi buradan alinir. Android 15 ve oncesinde manifestte acilmadigi icin etkisizdir, onBackPressed calisir
+  private void geriKur() {
+    if (Build.VERSION.SDK_INT < 36 || geriDinle != null) return; try {
+      Class<?> c = Class.forName("android.window.OnBackInvokedCallback"); final Object[] ben = new Object[1];
+      ben[0] = java.lang.reflect.Proxy.newProxyInstance(c.getClassLoader(), new Class<?>[] {c}, new java.lang.reflect.InvocationHandler() { public Object invoke(Object p, java.lang.reflect.Method m, Object[] a) { String n = m.getName(); if (n.equals("onBackInvoked")) geri(); else if (n.equals("hashCode")) return Integer.valueOf(System.identityHashCode(p)); else if (n.equals("equals")) return Boolean.valueOf(a[0] == p); else if (n.equals("toString")) return "mozy70 geri"; return null; } });
+      Object y = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(this); Class.forName("android.window.OnBackInvokedDispatcher").getMethod("registerOnBackInvokedCallback", int.class, c).invoke(y, Integer.valueOf(0), ben[0]); geriDinle = ben[0];
+    } catch (Throwable t) { Kayit.yaz("geri hareketi", t); }
+  }
   private WebView web() {
     final WebView w = new WebView(k.cevre); WebSettings a = w.getSettings(); a.setJavaScriptEnabled(true); a.setDomStorageEnabled(true); a.setDatabaseEnabled(true); a.setAllowFileAccess(false); a.setAllowContentAccess(false); a.setSupportZoom(false); a.setTextZoom(100); w.setOverScrollMode(View.OVER_SCROLL_NEVER); w.setBackgroundColor(Color.rgb(11, 18, 32));
     try { WebView.class.getMethod("setRendererPriorityPolicy", int.class, boolean.class).invoke(w, 2, Boolean.FALSE); } catch (Throwable t) { }
@@ -65,7 +76,8 @@ public class AnaEkran extends Activity {
   private void ac(int n, Intent i, int istek) { if (bekN != 0) k.yanit(bekN, null); bekN = n; try { startActivityForResult(i, istek); } catch (Exception e) { bekN = 0; k.hata(n, String.valueOf(e.getMessage())); } }
   void dosyaSec(int n, boolean cok) { Intent i = secici(cok); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION); ac(n, i, I_DOSYA); }
   void klasorSec(int n) { Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE); i.putExtra(Intent.EXTRA_LOCAL_ONLY, true); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION); ac(n, i, I_KLASOR); }
-  void pilIste(int n) { ac(n, new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())), I_PIL); }
+  // izin penceresi istenmez (Google Play kisitli sayar): uygulamanin sistemdeki ayar sayfasi acilir, kullanici pil kisitlamasini oradan kaldirir
+  void pilIste(int n) { ac(n, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())), I_PIL); }
   void bildirimIzni() { if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0) requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, I_BILDIRIM); }
   void kayitPaylas() { String v = "?"; try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { } String m = "mozy70 Tools " + v + " | " + Build.MANUFACTURER + " " + Build.MODEL + " | Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ") | WebView " + (k.web == null ? "?" : k.web.getSettings().getUserAgentString()) + "\n" + Kayit.oku(this); Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, m); startActivity(Intent.createChooser(i, "mozy70 Tools")); }
   // ---------------------------------------------------------------- pano ve paylasim: resim dosya adresiyle verilir
@@ -91,9 +103,10 @@ public class AnaEkran extends Activity {
 
   // ---------------------------------------------------------------- gorunum, geri tusu
   void tema(String t) {
-    boolean koyu = !"light".equals(t); int r = koyu ? Color.rgb(27, 39, 64) : Color.WHITE; Window w = getWindow(); w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS); w.setStatusBarColor(r); View d = w.getDecorView(); int f = d.getSystemUiVisibility() & ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10); if (Build.VERSION.SDK_INT >= 26) w.setNavigationBarColor(r); d.setSystemUiVisibility(koyu ? f : f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10); d.setBackgroundColor(koyu ? Color.rgb(11, 18, 32) : Color.rgb(241, 245, 249));
+    boolean koyu = !"light".equals(t); int r = koyu ? Color.rgb(27, 39, 64) : Color.WHITE; Window w = getWindow(); w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS); w.setStatusBarColor(r); View d = w.getDecorView(); int f = d.getSystemUiVisibility() & ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10); if (Build.VERSION.SDK_INT >= 26) w.setNavigationBarColor(r); d.setSystemUiVisibility(koyu ? f : f | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10); d.setBackgroundColor(koyu ? Color.rgb(11, 18, 32) : Color.rgb(241, 245, 249)); if (kok != null) kok.setBackgroundColor(r);
   }
-  @Override public void onBackPressed() { if (k.web == null) { moveTaskToBack(true); return; } k.web.evaluateJavascript("self.MZK?MZK.geri():'0'", new ValueCallback<String>() { public void onReceiveValue(String s) { if (s == null || s.indexOf('1') < 0) moveTaskToBack(true); } }); }
-  @Override protected void onResume() { super.onResume(); if (k.web != null) k.haber(); }
+  @Override public void onBackPressed() { geri(); }
+  private void geri() { if (k.web == null) { moveTaskToBack(true); return; } k.web.evaluateJavascript("self.MZK?MZK.geri():'0'", new ValueCallback<String>() { public void onReceiveValue(String s) { if (s == null || s.indexOf('1') < 0) moveTaskToBack(true); } }); }
+  @Override protected void onResume() { super.onResume(); if (k.web != null) { k.haber(); k.onde(); } }
   @Override protected void onDestroy() { if (sayfaDosya != null) { sayfaDosya.onReceiveValue(null); sayfaDosya = null; } if (bekN != 0) { k.yanit(bekN, null); bekN = 0; } if (k.ekran == this) { k.ekran = null; if (k.web != null && k.web.getParent() != null) ((ViewGroup) k.web.getParent()).removeView(k.web); k.cevre.setBaseContext(k.c); } super.onDestroy(); }
 }
