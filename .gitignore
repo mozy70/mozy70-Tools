@@ -1,0 +1,10 @@
+uyg/build/
+uyg/imza/
+uyg/test/jvm/b/
+motor/*/test/*_cli
+motor/*/test/*_cli_asan
+motor/dates/test/veri/
+__pycache__/
+*.jks
+*.keystore
+*.apk

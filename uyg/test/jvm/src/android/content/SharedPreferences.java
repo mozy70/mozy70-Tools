@@ -1,0 +1,1 @@
+package android.content;public class SharedPreferences{public class Editor{public Editor putString(String a,String b){return this;}public void apply(){}}public Editor edit(){return new Editor();}public String getString(String a,String b){return b;}}

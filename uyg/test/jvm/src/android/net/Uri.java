@@ -1,0 +1,1 @@
+package android.net;public class Uri{String s;public static Uri parse(String s){Uri u=new Uri();u.s=s;return u;}public String toString(){return s;}public String getAuthority(){return s.contains("/drive")?"com.google.android.apps.docs.storage":"com.android.externalstorage.documents";}public String getLastPathSegment(){return s.substring(s.lastIndexOf('/')+1);}}

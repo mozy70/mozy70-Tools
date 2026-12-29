@@ -1,0 +1,27 @@
+// ---------------------------------------------------------------- Veri sekmesi
+function renderData(){renderDataSide();renderDataMain()}
+function renderDataSide(){var h=clr($("adx-data-side")),inp,b,sel,i,o,p;
+  add(h,el("h2","adx-side-h",t("file_select")));
+  inp=el("input");inp.type="file";inp.multiple=true;inp.hidden=true;inp.addEventListener("change",function(){var fs=Array.from(inp.files||[]);inp.value="";if(fs.length)offerSets(resolveSets(fs))});
+  b=btn(t("choose_files"),"adx-wide",function(){inp.click()},"file");add(h,b,inp,el("p","adx-hint",t("choose_files_hint")));
+  if(S.caps.fsa){add(h,btn(t("choose_dir"),"adx-wide",pickDir,"folder"),el("p","adx-hint",t("choose_dir_hint")))}else h.appendChild(el("p","adx-hint",t("no_fsa")));
+  if(S.sets.length>1){add(h,el("label","adx-lbl",t("pick_set")));sel=el("select","adx-input");for(i=0;i<S.sets.length;i++){o=el("option",null,S.sets[i].prefix+(S.sets[i].family==="plink"?"  (PLINK)":"  (.geno)"));o.value=String(i);if(S.set===S.sets[i])o.selected=true;sel.appendChild(o)}add(h,sel,btn(t("load"),"adx-wide adx-primary",function(){loadSet(S.sets[Number(sel.value)])}))}
+  if(S.set&&S.set.family==="plink"){add(h,el("hr"),el("div","adx-lbl adx-b",t("labsrc_title")));["fid","col6"].forEach(function(k){var l=el("label","adx-radio"),r=el("input");r.type="radio";r.name="adx-labsrc";r.checked=S.labSrc===k;r.addEventListener("change",function(){if(S.labSrc===k)return;S.labSrc=k;readLabels(false)});add(l,r,el("span",null,t("labsrc_"+k)));h.appendChild(l)});h.appendChild(el("p","adx-hint",t("labsrc_hint")))}}
+function renderDataMain(){var h=clr($("adx-data-main")),s=S.set,c=S.check,L=S.lab,st,rows,cn;
+  if(!s){h.appendChild(card(t("active_dataset"),el("div","adx-muted",t("no_set"))));h.appendChild(card(t("about_title")+" v"+VER,aboutBody()));return}
+  st=el("div","adx-stats");add(st,stat("adx-b-blue",t("st_format"),c&&c.ok?fmtName(c.kind):(s.family==="plink"?"PLINK":"EIGENSTRAT")),stat("adx-b-green",t("st_inds"),L?fi(L.n):"…",L&&L.n>L.n0?t("st_inds_ext",fi(L.n0),fi(L.n-L.n0)):null),stat("adx-b-amber",t("st_labels"),L?fi(L.rows.length):"…"),stat("adx-b-slate",t("st_snps"),c&&c.ok?fi(c.n_snp):"…",c&&c.ok?t("st_auto",fi(c.chrom_n.auto)):null));
+  var cb=el("div");cb.appendChild(st);var pr=el("div");pr.id="adx-prog";cb.appendChild(pr);
+  if(c&&c.ok){rows=[[t("f_geno"),s.files.geno.name+" ("+fen(s.files.geno.size)+" B)"],[t("f_snp"),s.files.snp.name],[t("f_ind"),s.files.ind.name],[t("integrity"),c.integrity?t("integrity_bad",c.integrity):t("integrity_ok")],[t("alleles"),c.has_alleles?t("alleles_info",fi(c.n_amb),fi(c.n_badallele)):t("alleles_none")],[t("gmap"),c.gpos_nonzero>0?t("gmap_yes",fi(c.gpos_nonzero)):t("gmap_no")],c.unsorted?[t("unsorted"),fi(c.unsorted)]:null];
+    cn=c.chrom_n;rows.push([t("nonauto"),"X "+fi(cn.X)+" · Y "+fi(cn.Y)+" · MT "+fi(cn.MT)+" · XY "+fi(cn.XY)+" · "+t("other")+" "+fi(cn.other)]);cb.appendChild(kv(rows));if(c.integrity)cb.appendChild(box("err",t("integrity_bad",c.integrity)))}
+  else if(c&&!c.ok)cb.appendChild(box("err",c.err==="tgeno"?t("set_err_tgeno"):t("check_fail",c.err)));
+  h.appendChild(card(t("active_dataset")+": "+s.prefix,cb));renderProg();
+  if(L){var ex=el("div","adx-two adx-even");add(ex,extCard(),labCard());h.appendChild(ex);var two=el("div","adx-two"),a=card(t("labels_title"));add(two,a,indsCard());h.appendChild(two);
+    tableView(a.body,"dlab",[{key:"label",title:t("col_label"),fmt:labFmt},{key:"n",title:t("col_n"),num:true}],labRows(a.body),{sort:"n",dir:-1,isSel:function(r){return S.dfilter===r.label},onRow:function(r){S.dfilter=S.dfilter===r.label?null:r.label;if(S.tbl.dind)S.tbl.dind.page=0;renderDataMain()}})}}
+function aboutBody(){var d=el("div"),r=el("div","adx-rights");add(d,el("p",null,t("about_1")),el("p",null,t("about_2")),el("p","adx-hint",t("about_3")));r.id="adx-rights";String(t("rights_notice")).split("\n").forEach(function(x){r.appendChild(el("p","adx-hint",x))});d.appendChild(r);return d}
+// ---------------------------------------------------------------- sekmeler, dil, tema
+function renderTabs(){var h=clr($("adx-tabs"));TABS.forEach(function(k){var b=el("button","adx-tab"+(S.tab===k?" adx-on":""));b.type="button";b.setAttribute("role","tab");add(b,ic(k),el("span",null,t("tab_"+k)));if(k==="results"&&S.run)b.appendChild(el("span","adx-count",""));b.addEventListener("click",function(){S.tab=k;showTab()});h.appendChild(b)});
+  var ls=clr($("adx-langsel"));[["tr","TR"],["en","EN"]].forEach(function(x){var b=el("button",S.lang===x[0]?"adx-on":null,x[1]);b.type="button";b.addEventListener("click",function(){if(S.lang===x[0])return;S.lang=x[0];lsSet("admx_lang",x[0]);document.documentElement.lang=x[0];renderAll()});ls.appendChild(b)});
+  var th=clr($("adx-theme"));th.appendChild(ic(S.theme==="dark"?"sun":"moon"));th.title=t("theme_tip")}
+function showTab(){TABS.forEach(function(k){$("adx-p-"+k).hidden=S.tab!==k});renderTabs();if(S.tab==="results")renderResults();if(S.tab==="results"&&self.Plotly)setTimeout(function(){document.querySelectorAll(".adx-plot").forEach(function(p){try{Plotly.Plots.resize(p)}catch(e){}})},30)}
+function renderAll(){renderTabs();renderData();renderModel();renderResults();renderConsoleH();renderHelp();showTab()}
+function renderConsoleH(){var h=clr($("adx-console-h"));h.appendChild(el("span",null,t("console_title")));var b=btn(t("console_save"),"adx-small adx-plain",function(){download(textBlob(S.log.join("\n")+"\n"),"ADMIXTURE_mozy70_console_"+stamp(new Date())+".txt")},"down");b.style.marginInlineStart="12px";h.appendChild(b)}

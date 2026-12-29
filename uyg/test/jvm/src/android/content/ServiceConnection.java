@@ -1,0 +1,1 @@
+package android.content;public interface ServiceConnection{void onServiceConnected(ComponentName a,android.os.IBinder b);void onServiceDisconnected(ComponentName a);}

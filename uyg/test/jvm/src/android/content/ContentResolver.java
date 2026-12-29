@@ -1,0 +1,6 @@
+package android.content;import java.io.*;import android.net.Uri;import android.database.Cursor;import android.os.ParcelFileDescriptor;public class ContentResolver{
+ static File f(Uri u){return new File(u.toString().replaceFirst("^content://f",""));}
+ public ParcelFileDescriptor openFileDescriptor(Uri u,String m)throws FileNotFoundException{if(m.equals("rw")&&u.toString().contains("/drive/"))throw new FileNotFoundException("Unsupported mode: rw");return ParcelFileDescriptor.open(f(u),m.equals("rw")?ParcelFileDescriptor.MODE_READ_WRITE:ParcelFileDescriptor.MODE_READ_ONLY);}
+ public InputStream openInputStream(Uri u)throws FileNotFoundException{return new FileInputStream(f(u));}public OutputStream openOutputStream(Uri u)throws FileNotFoundException{return new FileOutputStream(f(u));}
+ public Uri insert(Uri u,ContentValues v){File d=new File(sahte.Sahte.cal,"indirilen");d.mkdirs();sahte.Sahte.say("indirilen "+v.m);return Uri.parse("content://f"+d+"/"+v.m.get("_display_name"));}public int update(Uri u,ContentValues v,String a,String[] b){return 1;}public int delete(Uri u,String a,String[] b){f(u).delete();return 1;}
+ public Cursor query(Uri u,String[] p,String s,String[] a,String o){File d=f(u);Cursor c=new Cursor();if(p!=null){File[] L=d.listFiles();if(L!=null)for(File x:L)c.ekle(x);}else if(d.exists())c.ekle(d);return c;}}

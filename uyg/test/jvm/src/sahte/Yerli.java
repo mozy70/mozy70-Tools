@@ -1,0 +1,1 @@
+package sahte;public class Yerli{public static native int ac(String y,boolean rw,boolean c);public static native void cift(int[] a);public static native int cogalt(int f);public static native long boy(int f);public static native void kapat(int f);}

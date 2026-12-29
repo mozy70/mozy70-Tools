@@ -1,0 +1,1 @@
+package com.mozy70.tools;import java.io.*;class Saglayici{static File kok(android.content.Context c){return new File(c.getCacheDir(),"paylas");}}

@@ -1,0 +1,1 @@
+package android.os;public class Binder implements IBinder{protected boolean onTransact(int k,Parcel a,Parcel b,int f)throws RemoteException{return false;}public final boolean transact(int k,Parcel a,Parcel b,int f)throws RemoteException{return onTransact(k,a,b,f);}public static final int getCallingUid(){return 1;}}

@@ -1,0 +1,7 @@
+package android.os;import java.io.*;import java.lang.reflect.*;public class ParcelFileDescriptor implements Closeable{public static final int MODE_READ_ONLY=1,MODE_READ_WRITE=2,MODE_CREATE=4;FileDescriptor f=new FileDescriptor();int n;boolean k;
+ static Field F;static{try{F=FileDescriptor.class.getDeclaredField("fd");F.setAccessible(true);}catch(Exception e){throw new RuntimeException(e);}}
+ static int no(FileDescriptor f){try{return F.getInt(f);}catch(Exception e){throw new RuntimeException(e);}}public static ParcelFileDescriptor sar(int n){ParcelFileDescriptor p=new ParcelFileDescriptor();p.n=n;try{F.setInt(p.f,n);}catch(Exception e){throw new RuntimeException(e);}sahte.Sahte.acik.incrementAndGet();return p;}
+ public static ParcelFileDescriptor open(File f,int m)throws FileNotFoundException{int n=sahte.Yerli.ac(f.getPath(),(m&2)!=0,(m&4)!=0);if(n<0)throw new FileNotFoundException(f.getPath());return sar(n);}
+ public static ParcelFileDescriptor[] createSocketPair()throws IOException{int[] a=new int[2];sahte.Yerli.cift(a);return new ParcelFileDescriptor[]{sar(a[0]),sar(a[1])};}
+ public int getFd(){return n;}public FileDescriptor getFileDescriptor(){return f;}public long getStatSize(){return sahte.Yerli.boy(n);}public synchronized void close()throws IOException{if(!k){k=true;sahte.Yerli.kapat(n);sahte.Sahte.acik.decrementAndGet();}}
+ public static class AutoCloseOutputStream extends FileOutputStream{ParcelFileDescriptor p;public AutoCloseOutputStream(ParcelFileDescriptor p){super(p.f);this.p=p;}public void close()throws IOException{p.close();}}}

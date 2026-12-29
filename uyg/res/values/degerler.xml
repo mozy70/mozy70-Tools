@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="ad">mozy70 Tools</string>
+  <color name="zemin">#111827</color>
+  <style name="Tema" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/koyu</item><item name="android:colorAccent">#0d9488</item></style>
+  <color name="koyu">#0b1220</color>
+</resources>

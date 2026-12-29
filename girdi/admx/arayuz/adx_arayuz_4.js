@@ -1,0 +1,97 @@
+// ---------------------------------------------------------------- Model sekmesi: cizim
+function chip(cls,txt,onx){var c=el("span","adx-chip "+cls),b=el("button",null,"×");b.type="button";b.title=t("remove");b.addEventListener("click",onx);add(c,el("span",null,txt),b);return c}
+function setChips(set,cls){var d=el("div","adx-chips"),L=S.lab,shown=0,rest=0;set.labs.forEach(function(x){d.appendChild(chip(cls,x+" ("+fi(L&&L.cnt[x]||0)+")",function(){rmFrom(set,"lab",x)}))});set.ids.forEach(function(x){if(shown<30){shown++;d.appendChild(chip(cls,x+" · "+(popOfId(x)||""),function(){rmFrom(set,"id",x)}))}else rest++});if(rest)d.appendChild(el("span","adx-chip-empty",t("m_more",fi(rest))));if(!set.labs.length&&!set.ids.length)d.appendChild(el("span","adx-chip-empty",t("none_yet")));return d}
+// rol basligi (DATES'teki gibi): "ROL · n BIREY" ve Temizle
+function roleHead(lbl,n,onclear,extra){var d=el("div","adx-count"),b;d.appendChild(el("span",null,lbl+(extra?" · "+extra:"")+(n?" · "+t("m_inds_n",fi(n)):"")));if(onclear){b=el("button","adx-mini",t("m_clear"));b.type="button";b.addEventListener("click",onclear);d.appendChild(b)}return d}
+// basit secimde referans populasyonlari: populasyon basina bir cip (ad ve birey sayisi), renk sonuclardaki bilesen rengi
+function refChips(){var d=el("div","adx-chips");d.id="adx-m-chips-r";S.comps.forEach(function(c,k){var ch=chip("adx-chip-r",compShow(c,k)+" ("+fi(idxOf(c).size)+")",function(){rmComp(k)}),dot=el("span","adx-dot");dot.style.background=compColor(k);ch.insertBefore(dot,ch.firstChild);ch.title=c.labs.concat(c.ids).join(" + ");d.appendChild(ch)});if(!S.comps.length)d.appendChild(el("span","adx-chip-empty",t("none_yet")));return d}
+function switchBox(label,on,onch,tip){var l=el("label","adx-switch"),i=el("input");i.type="checkbox";i.checked=!!on;i.id="adx-pool";i.addEventListener("change",function(){onch(i.checked)});add(l,i,el("span",null,label));if(tip)l.title=tip;return l}
+function field(label,key,unit,tip){var f=el("div","adx-field"),l=el("label",null,label),i=el("input","adx-input");i.value=S.par[key];if(tip)l.title=tip;i.addEventListener("change",function(){S.par[key]=i.value.trim();S.pre=null;S.preKey=""});add(f,l,i);if(unit)f.appendChild(el("div","adx-unit",unit));return f}
+function checkbox(label,key,onch,hint){var l=el("label","adx-check"),i=el("input");i.type="checkbox";i.checked=!!S.par[key];i.addEventListener("change",function(){S.par[key]=i.checked;S.pre=null;S.preKey="";if(onch)onch();else renderModel()});add(l,i,el("span",null,label));if(hint)l.title=hint;return l}
+function selectF(label,key,opts){var f=el("div","adx-field"),l=el("label",null,label),s=el("select","adx-input");opts.forEach(function(o){var x=el("option",null,o[1]);x.value=o[0];if(S.par[key]===o[0])x.selected=true;s.appendChild(x)});s.addEventListener("change",function(){S.par[key]=s.value;S.pre=null;S.preKey="";renderModel()});add(f,l,s);return f}
+function seg(opts,cur,onp){var d=el("div","adx-seg");opts.forEach(function(o){var b=el("button","adx-segb"+(cur===o[0]?" adx-on":""),o[1]);b.type="button";b.addEventListener("click",function(){onp(o[0])});d.appendChild(b)});return d}
+function setMode(m){if(S.mode===m)return;S.mode=m;genoSync();if(!S.ldTouched)S.par.ld=m==="unsup";selReset();renderModel()}
+function renderModel(){renderModelSide();renderModelMain()}
+function renderModelSide(){var h=clr($("adx-model-side")),busy=!!S.busy,i,row,two,adv;
+  add(h,el("h2","adx-side-h",t("m_title")));
+  // dugmeler DATES'teki gibi panelin basinda: On kontrol, Calistir, Iptal, iletiler
+  var act=el("div","adx-m-actions"),msgs=el("div");msgs.id="adx-m-msgs";
+  row=el("div","adx-btnrow");var b1=btn(t("m_precheck"),"adx-plain",function(){mMsgs([]);doPrecheck()},"check"),b2=btn(t("m_run"),"adx-primary",function(){mMsgs([]);doRun()},"play");b1.disabled=busy||!S.check||!S.check.ok||!!S.check.integrity;b2.disabled=b1.disabled;if(S.busy==="prep"||S.busy==="run"){b2.removeChild(b2.firstChild);b2.insertBefore(el("span","adx-spin"),b2.firstChild)}add(row,b1,b2);act.appendChild(row);
+  if(busy&&S.lab)act.appendChild(btn(t("m_cancel"),"adx-wide adx-danger",cancelRun));
+  act.appendChild(msgs);
+  if(S.excl&&S.excl.rec.length){var xb=box("ok",t("dup_removed",fi(S.excl.rec.length)));xb.id="adx-dup-side";xb.appendChild(btn(t("dup_undo"),"adx-small adx-plain",function(){S.excl=null;S.pre=null;S.preKey="";log("Removal of the copies undone");renderModel()}));act.appendChild(xb)}
+  h.appendChild(act);
+  if(!S.lab){h.appendChild(el("p","adx-muted",t("m_need_data")));return}
+  h.appendChild(mdlBlock());var mb=mdlMsgBox();if(mb)h.appendChild(mb);
+  h.appendChild(seg([["sup",t("mode_sup")],["proj",t("mode_proj")],["unsup",t("mode_unsup")]],S.mode,setMode));h.appendChild(el("p","adx-hint",t("mode_hint_"+S.mode)));if(S.mode==="proj")h.appendChild(box("warn",t("proj_bias_warn")));if(S.mode==="sup"&&S.par.joint)h.appendChild(box("warn",t("p_joint_warn")));
+  if(S.mode==="proj"){h.appendChild(el("div","adx-lbl adx-b",t("p_src")));[["ref",t("p_src_ref")],["calc",t("p_src_calc")]].forEach(function(o){var l=el("label","adx-radio"),r=el("input");r.type="radio";r.name="adx-psrc";r.checked=S.pSrc===o[0];r.addEventListener("change",function(){S.pSrc=o[0];selReset();renderModel()});add(l,r,el("span",null,o[1]));h.appendChild(l)});
+    if(S.pSrc==="calc"){var fi_=el("input");fi_.type="file";fi_.multiple=true;fi_.hidden=true;fi_.addEventListener("change",function(){var fs=Array.from(fi_.files||[]);fi_.value="";if(fs.length)loadCalcFiles(fs)});add(h,btn(t("calc_choose"),"adx-wide adx-plain",function(){fi_.click()},"file"),fi_,el("p","adx-hint",t("calc_hint")));
+      if(S.calc){var c=S.calc,m=c.match;h.appendChild(kv([[t("calc_file"),c.name],[t("calc_k"),String(c.K)+" ("+c.names.join(", ")+")"],[t("calc_snps"),fi(c.n)],m?[t("calc_matched"),fi(m.matched)+" ("+t("calc_flipped",fi(m.flipped))+")"]:null,m?[t("calc_dropped"),t("calc_dropped_v",fi(m.missing),fi(m.mismatch),fi(m.ambiguous),fi(m.invalid),fi(m.chrom||0),fi(m.dupData||0))]:null]));if(!m)h.appendChild(el("p","adx-hint",t("calc_after_prep")))}
+      h.appendChild(checkbox(t("p_dropAmb"),"dropAmb",function(){if(S.calcFiles)reloadCalc(true);renderModel()},t("p_dropAmb_tip")))}}
+  if(S.mode!=="unsup"){var nTg=idxOf(S.tg).size;add(h,el("hr"),roleHead(t("targets_title"),nTg,nTg?function(){S.tg={labs:[],ids:[]};selDone()}:null));var tc=setChips(S.tg,"adx-chip-t");tc.id="adx-m-chips-t";h.appendChild(tc)}
+  if(hasRefs()){var allR=new Set();S.comps.forEach(function(c){idxOf(c).forEach(function(i){allR.add(i)})});var nPop=S.comps.filter(function(c){return c.labs.length||c.ids.length}).length;
+    h.appendChild(roleHead(t("refs_head"),allR.size,nPop?clearRefs:null,nPop?t("m_pops_n",fi(nPop)):null));
+    if(!S.pool)h.appendChild(refChips());
+    else{S.comps.forEach(function(c,k){var d=el("div","adx-comp"+(S.act===k?" adx-act":"")),hd=el("div","adx-comp-h"),r=el("input"),nm=el("input","adx-input"),x;d.style.borderInlineStartColor=compColor(k);r.type="radio";r.name="adx-act";r.checked=S.act===k;r.title=t("comp_active");r.addEventListener("change",function(){S.act=k;renderModel()});
+        nm.value=compName(c);nm.placeholder=t("comp_ph");nm.title=t("comp_name_tip");nm.addEventListener("change",function(){var v=nm.value.trim();c.name=v&&v!==c.labs.concat(c.ids).join(" + ")?v:"";nm.value=compName(c)});add(hd,r,nm);x=el("button","adx-mini","×");x.type="button";x.title=t("comp_remove");x.addEventListener("click",function(){rmComp(k)});hd.appendChild(x);
+        add(d,hd,setChips(c,"adx-chip-a"));d.addEventListener("click",function(e){if(e.target===d){S.act=k;renderModel()}});h.appendChild(d)});
+      h.appendChild(btn(t("comp_add"),"adx-wide adx-plain adx-small",function(){S.comps.push({name:"",labs:[],ids:[]});S.act=S.comps.length-1;renderModel()},"plus"))}
+    h.appendChild(switchBox(t("pool_switch"),S.pool,setPool,t("pool_tip")));if(S.pool)h.appendChild(el("p","adx-hint",t("pool_hint")))}
+  if(S.mode==="unsup"){var nUn=idxOf(S.un).size;add(h,el("hr"),roleHead(t("unsup_title"),nUn,nUn?function(){S.un={labs:[],ids:[]};selDone()}:null),setChips(S.un,"adx-chip-t"));h.appendChild(btn(t("unsup_all"),"adx-small adx-plain",function(){S.un={labs:S.lab.rows.map(function(r){return r.label}),ids:[]};selReset();renderModel()}));
+    two=el("div","adx-row2");add(two,field(t("p_kmin"),"kmin"),field(t("p_kmax"),"kmax"));h.appendChild(two);two=el("div","adx-row2");add(two,field(t("p_seeds"),"seeds",t("p_seeds_u")),field(t("p_seed"),"seed"));h.appendChild(two);
+    h.appendChild(checkbox(t("p_cv"),"cv"));if(S.par.cv)h.appendChild(field(t("p_folds"),"folds"))}
+  add(h,el("hr"),profBlock());
+  // parametreler
+  adv=el("details","adx-adv");adv.open=lsGet("admx_adv1")==="1";adv.addEventListener("toggle",function(){lsSet("admx_adv1",adv.open?"1":"0")});adv.appendChild(el("summary",null,t("p_data")));
+  adv.appendChild(selectF(t("p_ploidy"),"ploidy",[["auto",t("ploidy_auto")],["diploid",t("ploidy_dip")]]));if(S.par.ploidy==="auto")adv.appendChild(field(t("p_het"),"het",t("p_het_u")));
+  if(calcMode()){var gf0=field(t("p_geno"),"geno",t("p_geno_u"));adv.appendChild(gf0);genoExtras(adv,gf0);adv.appendChild(el("p","adx-hint",t("p_calc_flt")))}
+  else{var gf1=field(t("p_geno"),"geno",t("p_geno_u"));two=el("div","adx-row2");add(two,gf1,field(t("p_maf"),"maf",t("p_maf_u")));adv.appendChild(two);genoExtras(adv,gf1);
+  adv.appendChild(checkbox(t("p_ld"),"ld",function(){S.ldTouched=true;renderModel()}));if(S.par.ld){two=el("div","adx-row2");add(two,field(t("p_ldw"),"ldw"),field(t("p_lds"),"lds"));adv.appendChild(two);adv.appendChild(field(t("p_ldr2"),"ldr2"))}}
+  if(hasRefs()){adv.appendChild(checkbox(t("p_cover"),"cover",null,t("p_cover_tip")));if(S.par.cover){adv.appendChild(checkbox(t("p_cover10"),"cover10",null,t("p_cover10_tip")));adv.appendChild(checkbox(t("p_coverFrac"),"coverFrac",null,t("p_coverFrac_tip")));if(S.par.coverFrac)adv.appendChild(field(t("p_coverFracV"),"coverFracV"))}adv.appendChild(el("p","adx-hint",t("p_refonly_hint")))}
+  h.appendChild(adv);
+  adv=el("details","adx-adv");adv.open=lsGet("admx_adv2")==="1";adv.addEventListener("toggle",function(){lsSet("admx_adv2",adv.open?"1":"0")});adv.appendChild(el("summary",null,t("p_model")));
+  if(S.mode==="sup"){adv.appendChild(selectF(t("p_refQ"),"refQ",[["pure",t("refQ_pure")],["floor",t("refQ_floor")]]));adv.appendChild(checkbox(t("p_joint"),"joint",function(){genoSync();renderModel()},t("p_joint_tip")));if(!S.par.joint){adv.appendChild(fieldNP(t("p_starts"),"starts",t("p_starts_tip")));adv.appendChild(checkNP(t("p_pool"),"pool",t("p_pool_tip")));adv.appendChild(checkNP(t("p_ckpt"),"ckpt",t("p_ckpt_tip")));adv.appendChild(ckPanel());var du=checkNP(t("p_dual"),"dual",t("p_dual_tip"));du.id="adx-dual";adv.appendChild(du);adv.appendChild(el("p","adx-hint",t("p_dual_hint")))}}
+  two=el("div","adx-row2");add(two,field(t("p_tol"),"tol",t("p_tol_u")),field(t("p_maxIter"),"maxIter"));adv.appendChild(two);if(S.mode!=="unsup")adv.appendChild(field(t("p_seed"),"seed"));
+  adv.appendChild(el("p","adx-hint",t("p_stop_hint")));h.appendChild(adv);
+  adv=el("details","adx-adv");adv.open=lsGet("admx_adv3")==="1";adv.addEventListener("toggle",function(){lsSet("admx_adv3",adv.open?"1":"0")});adv.appendChild(el("summary",null,t("p_unc")));
+  two=el("div","adx-row2");add(two,field(t("p_bootB"),"bootB",t("p_bootB_u")),field(t("p_blockSize"),"blockSize",t("p_blockSize_u")));adv.appendChild(two);adv.appendChild(checkbox(t("p_bootBlock"),"bootBlock"));
+  if(hasRefs()&&!(S.mode==="sup"&&S.par.refQ==="floor"))adv.appendChild(checkbox(t("p_jack"),"jack",null,t("p_jack_tip")));adv.appendChild(el("p","adx-hint",t("p_unc_hint")));h.appendChild(adv);
+  renderProg()}
+function renderModelMain(){var h=clr($("adx-model-main")),L=S.lab,two,a,b,rows,si;
+  if(!L){h.appendChild(card(null,el("div","adx-muted",t("m_need_data"))));return}
+  // rol dugmeleri (DATES'teki T / A / B gibi): H = hedef, R = referans (basit secimde yeni referans populasyonu, havuz seciminde etkin grup)
+  function actions(kind,val){var d=el("span");if(S.mode==="unsup"){d.appendChild(mini("+",t("add_unsup"),function(){addTo("u",kind,val)},"adx-mini-t"))}else{d.appendChild(mini("H",t("add_tg"),function(){addTarget(kind,val)},"adx-mini-t"));if(hasRefs())d.appendChild(mini("R",S.pool?t("add_comp",S.comps[S.act]?compShow(S.comps[S.act],S.act):""):t("add_ref_new"),function(){addRef(kind,val)},"adx-mini-a"))}return d}
+  function mini(txt,tip,fn,cls){var x=el("button","adx-mini "+cls,txt);x.type="button";x.title=tip;x.addEventListener("click",function(e){e.stopPropagation();fn()});return x}
+  if(S.mfilter&&!(L.cnt[S.mfilter]>0))S.mfilter=null;
+  two=el("div","adx-two");a=card(t("labels_title"));b=card(t("inds_title"));add(two,a,b);h.appendChild(two);
+  a.body.appendChild(el("p","adx-hint",S.mode==="unsup"?t("sel_hint_unsup"):(hasRefs()?(S.pool?t("sel_hint_ref",S.comps[S.act]?compShow(S.comps[S.act],S.act):""):t("sel_hint_simple")):t("sel_hint_calc"))));
+  tableView(a.body,"mlab",[{key:"label",title:t("col_label"),fmt:labFmt},{key:"n",title:t("col_n"),num:true},{title:"",render:function(r){return actions("lab",r.label)}}],labRows(a.body),{sort:"n",dir:-1,pageSize:10,isSel:function(r){return S.mfilter===r.label},onRow:function(r){S.mfilter=S.mfilter===r.label?null:r.label;if(S.tbl.mind)S.tbl.mind.page=0;renderModelMain()}});
+  // etiket satirina tiklaninca bireyler o etikete suzulur; arama butun bireylerde yapilir
+  si=el("div","adx-selinfo");b.body.appendChild(si);function siDraw(q){var srch=!!(q&&q.trim()),x;clr(si);if(S.mfilter&&!srch){x=btn(t("m_show_all"),"adx-small adx-plain",function(){S.mfilter=null;if(S.tbl.mind)S.tbl.mind.page=0;renderModelMain()});add(si,el("span",null,t("m_ind_of",S.mfilter)),x)}else si.appendChild(el("span","adx-muted",srch&&S.mfilter?t("m_ind_search"):t(S.mode==="unsup"?"m_ind_all_u":(hasRefs()?"m_ind_all":"m_ind_all_c"))))}
+  rows=S.mfilter?L.inds.filter(function(r){return r.pop===S.mfilter}):L.inds;
+  tableView(b.body,"mind",[{key:"id",title:t("col_id")},{key:"pop",title:t("col_label")},{title:"",render:function(r){return actions("id",r.id)}}],rows,{pageSize:10,rowsFor:function(q){return q&&q.trim()?L.inds:rows},onDraw:siDraw});
+  if(S.pre)h.appendChild(preCard(S.pre))}
+function preCard(p){var c=card(t("pre_title")),st=el("div","adx-stats"),nh=p.ploidy.filter(function(x){return x===1}).length,rows=[],L=S.lab,i,T=p.ptab||null,w;
+  add(st,stat("adx-b-blue",t("pre_inds"),fi(p.N)),stat("adx-b-green",t("pre_snps"),fi(p.M),t("pre_of",fi(p.counts.auto))),stat("adx-b-amber",t("pre_hap"),fi(nh),p.ploidyMode==="auto"?t("pre_hap_rule",fn(p.hetThr*100,1)):t("ploidy_dip")),stat("adx-b-slate",t("pre_blocks"),fi(p.blocks.n),t("pre_blocks_b",p.blocks.basis,fn(p.blocks.size,1))));c.body.appendChild(st);
+  if(S.preKey==="")c.body.appendChild(box("warn",t("pre_stale")));
+  c.body.appendChild(kv([[t("pre_rm_dup"),fi(p.counts.dup||0)+(p.counts.dup?" ("+t("pre_dup_v",fi(p.counts.dupId||0),fi(p.counts.dupPos||0))+")":"")],[t("pre_rm_miss"),fi(p.counts.allMissing)],[t("pre_rm_geno"),fi(p.counts.geno)],[t("pre_rm_mono"),fi(p.counts.mono)],[t("pre_rm_maf"),fi(p.counts.maf)],[t("pre_rm_ld"),p.ld?fi(p.counts.ld)+" ("+t("pre_ld_par",p.ld.w,p.ld.s,p.ld.r2)+")":t("off")],p.refOnly?[t("pre_rm_cover"),p.cover&&p.cover.applied?fi(p.counts.cover):t("off")]:null,p.refOnly?[t("pre_flt_from"),t("pre_flt_refs")]:null,[t("pre_time"),fn(p.secs,1)+" s"]]));
+  c.body.appendChild(dupBlock(p));
+  // ploidi tablosu: tespit butun otozomal SNP'lerde, suzgeclerden once ve birey bazinda; elle secim bir sonraki on kontrolde / kosuda uygulanir
+  for(i=0;i<p.N;i++)rows.push({id:L.id[p.cols[i]],pop:L.pop[p.cols[i]],role:p.roles[i]>=0?(S.comps[p.roles[i]]?compShow(S.comps[p.roles[i]],p.roles[i]):String(p.roles[i]+1)):(S.mode==="unsup"?"–":t("role_tg")),snps:p.nobs[i],obs:T?T.obs[i]:NaN,hetn:T?T.het[i]:NaN,het:T?T.rate[i]:NaN,auto:T?T.auto[i]:p.ploidy[i],pl:p.ploidy[i]===1?t("pl_hap"):t("pl_dip"),warn:T?(T.none[i]?t("pl_w_none"):(T.few[i]?t("pl_w_few"):(T.border[i]?t("pl_w_border"):""))):""});
+  c.body.appendChild(el("div","adx-lbl adx-b",t("pl_title")));w=el("div");c.body.appendChild(w);
+  tableView(w,"pre",[{key:"id",title:t("col_id")},{key:"pop",title:t("col_label")},{key:"role",title:t("col_role")},{key:"obs",title:t("col_obs_auto"),num:true},{key:"hetn",title:t("col_het_n"),num:true},{key:"het",title:t("col_het"),num:true,fmt:function(v){return v===v?fn(v*100,2)+" %":"–"}},{key:"auto",title:t("col_pl_auto"),num:true},
+    {title:t("col_pl_manual"),render:function(r){var s=el("select","adx-input");s.style.minHeight="24px";s.style.padding="0 4px";s.style.width="auto";[["0",t("pl_m_auto")],["1","1"],["2","2"]].forEach(function(o){var x=el("option",null,o[1]);x.value=o[0];if(String(S.plMan[r.id]||0)===o[0])x.selected=true;s.appendChild(x)});s.addEventListener("change",function(){var v=+s.value;if(v===1||v===2)S.plMan[r.id]=v;else delete S.plMan[r.id];S.preKey="";renderModel()});return s}},
+    {key:"pl",title:t("col_ploidy")},{key:"warn",title:t("col_pl_warn")},{key:"snps",title:t("col_snps_used"),num:true}],rows,{sort:"snps",dir:1,pageSize:8});
+  c.body.appendChild(el("p","adx-hint",t("pl_hint",T?fn(T.thr*100,1):"1",T?fn(T.lo*100,1):"0,2",T?fn(T.hi*100,0):"5",T?fi(T.minObs):"1000")));
+  if(T&&T.nBorder)c.body.appendChild(box("warn",t("pl_warn_border",fi(T.nBorder))));if(T&&T.nFew)c.body.appendChild(box("warn",t("pl_warn_few",fi(T.nFew),fi(T.minObs))));
+  var low=rows.filter(function(r){return r.snps<20000}).length;if(low)c.body.appendChild(box("warn",t("pre_low",fi(low))));
+  // kapsam tablosu: hedefin gozledigi otozomal SNP'lerde her referans grubunun verisi olan oran ve (verisi olan SNP'lerde) ortalama gozlenen alel
+  if(p.cover&&p.cover.tgt.length){var cv=p.cover,K=cv.K,cr=[],big=0,cols=[{key:"id",title:t("col_id")},{key:"pop",title:t("col_label")},{key:"obs",title:t("col_obs_auto"),num:true},{key:"kept",title:t("col_snps_used"),num:true}],k;
+    cv.tgt.forEach(function(si,x){var o={id:L.id[p.cols[si]],pop:L.pop[p.cols[si]],obs:cv.nobsAuto[x],kept:p.nobs[si]},mn=1,mx=0,f,q;for(q=0;q<K;q++){f=cv.nobsAuto[x]>0?cv.has[x*K+q]/cv.nobsAuto[x]:NaN;o["f"+q]=f;o["a"+q]=cv.has[x*K+q]>0?cv.alleles[x*K+q]/cv.has[x*K+q]:NaN;if(f<mn)mn=f;if(f>mx)mx=f}if(mx-mn>0.2)big++;cr.push(o)});
+    for(k=0;k<K;k++)(function(k){cols.push({key:"f"+k,title:S.comps[k]?compShow(S.comps[k],k):String(k+1),num:true,fmt:function(v,r){return v===v?fn(v*100,1)+" % ("+fn(r["a"+k],1)+")":"–"}})})(k);
+    c.body.appendChild(el("div","adx-lbl adx-b",t("cov_title")));w=el("div");c.body.appendChild(w);tableView(w,"cov",cols,cr,{sort:"kept",dir:1,pageSize:8});c.body.appendChild(el("p","adx-hint",t("cov_hint")));
+    if(big)c.body.appendChild(box(cv.applied?"warn":"err",t(cv.applied?"cov_warn_on":"cov_warn_off",fi(big))))}
+  if(p.quality)c.body.appendChild(qualBlock(p));if(p.tquality){c.body.appendChild(tqualBlock(p));if(S.mode==="sup")c.body.appendChild(cmpBlock(p))}
+  var ir=infoRatio(p);if(ir!=null&&S.mode==="sup"&&S.par.joint){c.body.appendChild(kv([[t("pre_info"),fn(ir,2)]]));if(ir>1)c.body.appendChild(box("warn",t("pre_info_warn",fn(ir,1))))}return c}
+// denetimli kipte hedeflerin ve referanslarin genotip bilgisi: birey basina (ploidi / 2) x gozlenen SNP toplami
+function infoRatio(p){var i,a=0,b=0,w;if(!p||!p.roles)return null;for(i=0;i<p.N;i++){w=p.ploidy[i]/2*p.nobs[i];if(p.roles[i]>=0)b+=w;else a+=w}return b>0?a/b:null}

@@ -1,0 +1,1 @@
+package android.content;import java.util.*;public class ContentValues{public HashMap<String,Object> m=new HashMap<>();public void put(String a,String b){m.put(a,b);}public void put(String a,Integer b){m.put(a,b);}public void clear(){m.clear();}}

@@ -1,0 +1,1 @@
+package android.os;public class StatFs{public StatFs(String s){}public long getAvailableBytes(){return 100000000000L;}}

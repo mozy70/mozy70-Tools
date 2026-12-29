@@ -1,0 +1,1 @@
+package android.os;public interface IBinder{int FIRST_CALL_TRANSACTION=1;boolean transact(int k,Parcel a,Parcel b,int f)throws RemoteException;}

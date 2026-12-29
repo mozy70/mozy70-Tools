@@ -1,0 +1,1 @@
+package com.mozy70.tools;public class R{public static class drawable{public static final int bildirim=1;}}
