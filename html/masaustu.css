@@ -1,0 +1,20 @@
+
+/* ---- HTML surumu: genis ekran duzeni (1100 piksel ve ustu). Dar pencerede uygulamanin telefon duzeni kalir */
+.d,.sek button,.seg button,.cip>button,#alt button,#ust>button,.sut.tik,.pen>.bs>button{cursor:pointer}
+@media(min-width:1100px){
+.kb{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:60px auto minmax(0,1fr);grid-template-areas:"alt ust" "isl isl" "gvd gvd"}
+#alt{grid-area:alt;background:var(--dolu);border:0;align-items:stretch;gap:2px;padding-left:24px;color:#fff}
+#alt::before{content:"mozy70 Tools";font-size:20px;font-weight:700;align-self:center;margin-right:26px;white-space:nowrap}
+#alt button{flex:none;flex-direction:row;gap:8px;font-size:15.5px;color:#fff;opacity:.9;padding:3px 14px 0;border-bottom:3px solid transparent;min-height:0}
+#alt button:hover{background:rgba(255,255,255,.1)}#alt button.on_{color:#fff;opacity:1;font-weight:600;border-bottom-color:#fff}#alt svg{width:19px;height:19px}
+#ust{grid-area:ust;background:var(--dolu);border:0;align-items:center;gap:6px;padding-right:18px}#pnl{background:rgba(6,40,38,.38)!important;color:#fff;border-radius:10px;min-height:44px!important;padding:3px 14px 4px!important;max-width:440px}#pnl:hover{background:rgba(6,40,38,.55)!important}#pnl small{color:#d5f5f0}#ayr{color:#fff}
+#isl{grid-area:isl;padding:6px 24px}#isl .cub{max-width:280px}#gvd{grid-area:gvd}#tst{left:auto;right:22px;bottom:22px;width:420px}
+.sek{background:var(--kart);border-bottom:1px solid var(--cizgi);padding:0 16px}.sek button{color:var(--soluk);opacity:1;font-size:15px;padding:10px 14px 8px}.sek button:hover{color:var(--yazi)}.sek button.on_{color:var(--vurgu);border-color:var(--vurgu)}
+.sayfa{max-width:none;padding:20px 24px 48px}.sayfa.tek{max-width:1000px;margin:0 auto}
+.iki{display:grid;grid-template-columns:430px minmax(0,1fr);gap:22px;align-items:start}.iki>.solk{position:sticky;top:62px;max-height:calc(100vh - 78px);overflow:auto;scrollbar-width:thin;padding-right:4px}
+.iki .d.kc{min-height:32px}.iki .gir{min-height:38px;font-size:15px}.iki .cip{font-size:13.5px}.iki .cip>span{padding:4px 0 4px 9px}.iki .cip>button{min-width:30px;min-height:29px}.iki .arac .d{padding:3px 7px;font-size:13px}
+.solk>.d.ana{position:sticky;bottom:0;z-index:3;min-height:42px;box-shadow:0 0 0 8px var(--bg)}
+.tb tr.tik:hover,.sut.tik:hover,.sat:hover{background:var(--ic)}
+.pen{left:auto;width:min(620px,100%);border-left:1px solid var(--cizgi);box-shadow:-18px 0 50px rgba(0,0,0,.45)}
+}
+.birak{outline:3px dashed var(--vurgu);outline-offset:-6px}
