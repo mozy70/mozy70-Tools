@@ -1,7 +1,7 @@
 # mozy70 qpAdm and Academic Tools - sayfa derlemesi: DATES by mozy70 v1.1 ve ADMIXTURE by mozy70 v1.1_test sayfalari yerel motorlara baglanir. Cikti: build/web
 import os,re,json,hashlib,datetime,shutil,subprocess,sys
-K=os.path.dirname(os.path.abspath(__file__));DP=K+"/../girdi/dates/";AD=K+"/../girdi/admx/";O=os.environ.get("MZ_CIKTI") or K+"/build/web/";os.makedirs(O,exist_ok=True)
-SUR=os.environ.get("MZ_SURUM") or open(K+"/SURUM").read().strip();R=lambda p:open(p,encoding="utf-8").read();TAR=datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+K=os.path.dirname(os.path.abspath(__file__));DP=K+"/../girdi/dates/";AD=K+"/../girdi/admx/";O=K+"/build/web/";os.makedirs(O,exist_ok=True)
+SUR=open(K+"/SURUM").read().strip();R=lambda p:open(p,encoding="utf-8").read();TAR=datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 def koy(s,k,v,n=1):
     if s.count(k)!=n:raise SystemExit("yer tutucu sayisi %d (beklenen %d): %s"%(s.count(k),n,k[:120]))
     return s.replace(k,v)

@@ -31,7 +31,7 @@ template<class T> struct Dz{
   Dz&operator=(Dz&&o){if(this!=&o){temizle();v=o.v;n=o.n;k=o.k;o.v=nullptr;o.n=o.k=0;}return*this;}
   void yik(int64_t a,int64_t b){for(int64_t i=a;i<b;i++)v[i].~T();}
   void temizle(){yik(0,n);free(v);v=nullptr;n=k=0;}
-  void ayir(int64_t m){if(m<=k)return;if constexpr(sizeof(size_t)<8){if((uint64_t)m>0xFFFF0000ULL/sizeof(T))bellek_bitti();}T*y=(T*)realloc((void*)v,(size_t)m*sizeof(T));if(!y)bellek_bitti();v=y;k=m;}
+  void ayir(int64_t m){if(m<=k)return;T*y=(T*)realloc((void*)v,(size_t)m*sizeof(T));if(!y)bellek_bitti();v=y;k=m;}
   void kur(int64_t a,int64_t b){if constexpr(__is_trivially_constructible(T))memset((void*)(v+a),0,(size_t)(b-a)*sizeof(T));else for(int64_t i=a;i<b;i++)new((void*)(v+i),YerT()) T();}
   void boyut(int64_t m){if(m>n){ayir(m);kur(n,m);}else yik(m,n);n=m;}
   void doldur(T x){for(int64_t i=0;i<n;i++)v[i]=x;}
